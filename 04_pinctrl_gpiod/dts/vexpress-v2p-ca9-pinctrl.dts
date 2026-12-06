@@ -1,0 +1,61 @@
+// SPDX-License-Identifier: GPL-2.0
+/*
+ * Project 04: 基于 QEMU vexpress-a9 扩展的 Pinctrl + GPIO Controller + GPIOD 开关外设设备树
+ */
+/dts-v1/;
+#include <dt-bindings/gpio/gpio.h>
+#include "vexpress-v2p-ca9.dts"
+
+/ {
+	reserved-memory {
+		vgpio_ctrl_mem: vgpio_ctrl_mem@7e001000 {
+			reg = <0x7e001000 0x00001000>;
+			no-map;
+		};
+	};
+
+	/*
+	 * 1. 虚拟 GPIO 控制器节点 (Provider)
+	 *    提供 8 路 GPIO 引脚给下级外设使用，同时内置引脚复用/电气属性示例组
+	 */
+	vgpio_ctrl: gpio-controller@7e001000 {
+		compatible = "lekong,vgpio-ctrl";
+		reg = <0x7e001000 0x00001000>;
+		gpio-controller;
+		#gpio-cells = <2>;
+		ngpios = <8>;
+		status = "okay";
+
+		pinctrl_switch_default: switch-default-grp {
+			function = "gpio";
+			pins = "gpio0", "gpio1";
+			bias-pull-up;
+			drive-strength = <8>;
+		};
+
+		pinctrl_switch_sleep: switch-sleep-grp {
+			function = "gpio";
+			pins = "gpio0", "gpio1";
+			bias-disable;
+		};
+	};
+
+	/*
+	 * 2. 开关量外设节点 (Consumer: LED + 蜂鸣器)
+	 *    通过 pinctrl-* 绑定引脚电气状态，通过 *-gpios 描述引脚号与有效电平极性
+	 */
+	gpiod_switch: gpiod-switch {
+		compatible = "lekong,gpiod-switch";
+		status = "okay";
+
+		pinctrl-names = "default", "sleep";
+		pinctrl-0 = <&pinctrl_switch_default>;
+		pinctrl-1 = <&pinctrl_switch_sleep>;
+
+		/* LED: 接在 0 号引脚，高电平有效 (逻辑1 -> 物理高电平) */
+		led-gpios = <&vgpio_ctrl 0 GPIO_ACTIVE_HIGH>;
+
+		/* 蜂鸣器: 接在 1 号引脚，低电平有效 (逻辑1 -> 物理低电平) */
+		beep-gpios = <&vgpio_ctrl 1 GPIO_ACTIVE_LOW>;
+	};
+};

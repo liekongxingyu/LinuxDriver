@@ -1,0 +1,54 @@
+1. 现代字符设备框架与用户态交互通道
+做什么：实现自动生成 /dev 设备节点的字符设备驱动，内部维护环形缓冲区，支持多进程独立上下文隔离以及用户态与内核态之间的安全数据读写。
+用什么：alloc_chrdev_region、cdev、class_create / device_create、file_operations、copy_to_user / copy_from_user、file->private_data、goto 统一错误处理、C++ 用户态测试程序。
+2. 物理地址重映射（ioremap）与寄存器级外设控制
+做什么：将芯片外设的物理寄存器地址空间映射到内核虚拟地址空间，实现对底层硬件寄存器的位级读写与状态翻转控制。
+用什么：ioremap / iounmap、readl / writel、内核位操作宏（BIT、GENMASK）、QEMU 虚拟外设内存映射。
+3. 设备树（Device Tree）定制与 OF 属性解析驱动
+做什么：在设备树中描述硬件资源与自定义设备节点，驱动加载时动态解析节点的地址、字符串及整型配置参数，实现硬件信息与驱动代码解耦。
+用什么：DTS/DTSI 设备树语法、dtc 编译器、of_find_node_by_path、of_property_read_* 系列函数、QEMU ARM 仿真环境。
+4. 基于 pinctrl 与 gpiod 子系统的通用 GPIO 开关驱动
+做什么：由引脚控制子系统统一接管引脚复用与电气属性，驱动通过现代描述符接口控制外设电平高低（适用于 LED、蜂鸣器等开关量外设）。
+用什么：pinctrl 子系统、gpiod 描述符接口（devm_gpiod_get、gpiod_direction_output、gpiod_set_value）、设备树 gpios 属性。
+5. 多线程高并发压测下的内核同步与锁保护驱动
+做什么：在多核抢占与多进程并发访问场景下，保障设备独占打开以及共享缓冲区的读写原子性，消除竞态条件与数据踩踏。
+用什么：atomic_t 原子变量、spinlock_t 自旋锁（spin_lock_irqsave）、mutex 互斥锁、C++ std::thread 多线程并发压测程序。
+6. 动态与高精度内核定时器及 ioctl 控制驱动
+做什么：实现周期性硬件状态轮询或定时电平翻转，并支持用户态程序在运行时通过控制命令动态修改定时周期或启停定时器。
+用什么：timer_setup、mod_timer、del_timer_sync、jiffies / msecs_to_jiffies、hrtimer 高精度定时器、unlocked_ioctl（_IO / _IOW / _IOR 命令宏）。
+7. 硬件中断（IRQ）、定时器消抖与中断下半部驱动
+做什么：响应外部硬件边沿触发中断，利用内核定时器消除机械按键抖动，并将耗时的数据处理逻辑剥离至非原子上下文执行。
+用什么：devm_request_threaded_irq / request_irq、设备树 interrupts 属性、timer_setup 消抖、workqueue 工作队列（INIT_WORK / schedule_work）。
+8. 阻塞/非阻塞 I/O、多路复用（epoll）与异步通知驱动
+做什么：在无数据就绪时挂起阻塞读进程或对非阻塞请求立即返回，支持用户态通过事件循环监听设备就绪，以及向应用层主动发送异步信号。
+用什么：wait_queue_head_t 等待队列（wait_event_interruptible、wake_up_interruptible）、O_NONBLOCK 处理、poll_wait（对接 epoll）、fasync_helper / kill_fasync（SIGIO）。
+9. platform 平台总线分离模型与内核标准 LED 子系统
+做什么：采用总线-设备-驱动分离架构自动匹配设备树节点，并将设备接入内核标准 LED 子系统，使系统可通过 sysfs 与内置触发器统一管理。
+用什么：platform_driver、of_match_table、devm_* 资源托管 API、led_classdev（devm_led_classdev_register）、sysfs 触发器（heartbeat / timer）。
+10. misc 杂项设备快速封装驱动
+做什么：针对无需独立主设备号的简单功能外设，快速构建轻量级字符设备节点与统一控制接口。
+用什么：miscdevice 结构体、misc_register / misc_deregister（主设备号 10）、file_operations。
+11. 基于 Input 子系统的标准输入设备驱动
+做什么：将底层按键或触发信号封装为 Linux 标准输入事件流，向用户态暴露统一的 /dev/input/eventX 设备接口。
+用什么：input_dev、devm_input_allocate_device、input_set_capability、input_report_key / input_sync、evtest 工具及 C++ input_event 读取程序。
+12. I2C 总线传感器驱动与 regmap 寄存器抽象重构
+做什么：挂载 I2C 从设备并实现芯片初始化与周期性数据采集，通过内核统一寄存器映射层屏蔽底层总线传输细节与缓存管理。
+用什么：i2c_driver、i2c_client、regmap_init_i2c、regmap_read / regmap_write / regmap_bulk_read、内核 i2c-stub 仿真或真实 I2C 传感器。
+NOREAD:
+13. SPI 总线与 IIO 工业级传感器子系统驱动
+做什么：实现高速 SPI 外设通信，并将多轴惯性传感器或 ADC 的原始采样数据以标准化物理量通道暴露给用户空间。
+用什么：spi_driver、regmap_init_spi、IIO 子系统（devm_iio_device_alloc、iio_chan_spec、iio_info、iio_triggered_buffer）、sysfs 传感器属性接口。
+14. 多点电容触摸屏驱动（I2C + 线程化中断 + Input MT Type-B）
+做什么：通过硬件中断实时捕获触摸屏状态变化，经 I2C 读取多指触控坐标，并按现代多点触控协议上报给上层图形系统。
+用什么：i2c_driver、devm_request_threaded_irq、Input 多点触控 Type-B 协议（input_mt_init_slots、input_mt_slot、input_mt_report_slot_state、input_mt_sync_frame）。
+15. 基于多队列（blk-mq）的 RAM 虚拟块设备驱动
+做什么：使用内核内存模拟一块支持随机扇区读写的块存储设备，支持格式化为 ext4 文件系统并挂载进行常规文件存取。
+用什么：blk_mq_alloc_disk / blk_mq_init_sq_queue（现代多队列块层）、blk_mq_ops、gendisk、bio / request 请求解析、mkfs.ext4 与 mount。
+16. 虚拟以太网卡（net_device）与 NAPI 数据包收发驱动
+做什么：实现脱离 /dev 节点的标准网络接口设备，完成数据包发送拦截、协议栈接收注入及高负载下的轮询收包机制。
+用什么：alloc_etherdev、net_device、net_device_ops（ndo_start_xmit）、sk_buff 套接字缓冲区、netif_rx / NAPI 轮询接口。
+17. 板级外设子系统使能与 BSP 系统集成（UART / PWM / RTC / 显示 / 音频 / CAN / USB / 无线通信）
+做什么：在目标硬件平台上通过设备树与内核配置启用各标准外设控制器，并集成用户态工具链完成全外设功能联调。
+用什么：Device Tree Bindings 配置、Kconfig / menuconfig 内核裁剪、DRM/KMS 或 Framebuffer 显示、ALSA/ASoC 音频、SocketCAN、PWM、RTC、USB Host/OTG 与无线网卡驱动框架。
+
+必须用QEMU的情况：2，3，4，7，9，13

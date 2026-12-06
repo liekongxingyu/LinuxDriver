@@ -1,0 +1,22 @@
+// SPDX-License-Identifier: GPL-2.0
+/*
+ * Project 07: 基于 QEMU vexpress-a9 扩展的硬件中断按键设备树
+ */
+/dts-v1/;
+#include <dt-bindings/interrupt-controller/arm-gic.h>
+#include <dt-bindings/interrupt-controller/irq.h>
+#include "vexpress-v2p-ca9.dts"
+
+/ {
+	/*
+	 * 模拟外部中断按键设备节点
+	 * 使用 GIC 上空闲的 SPI 55 号硬件中断线，上升沿触发
+	 */
+	irq_key_btn: irq-key-btn {
+		compatible = "lekong,irq-key-btn";
+		interrupt-parent = <&gic>;
+		interrupts = <GIC_SPI 55 IRQ_TYPE_EDGE_RISING>;
+		debounce-ms = <30>;
+		status = "okay";
+	};
+};

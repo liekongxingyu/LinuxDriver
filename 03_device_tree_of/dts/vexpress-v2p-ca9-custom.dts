@@ -1,0 +1,44 @@
+// SPDX-License-Identifier: GPL-2.0
+/*
+ * 基于 QEMU vexpress-a9 原生设备树扩展的自定义板级设备树
+ */
+/dts-v1/;
+#include "vexpress-v2p-ca9.dts"
+
+/ {
+	/*
+	 * 保留 4KB 物理内存 (0x7e000000 ~ 0x7e000fff) 专门模拟自定义外设的寄存器空间，
+	 * no-map 属性告诉内核不要将其纳入普通系统内存池，从而允许驱动通过 of_iomap 映射。
+	 */
+	reserved-memory {
+		vgpio_mem: vgpio_mem@7e000000 {
+			reg = <0x7e000000 0x00001000>;
+			no-map;
+		};
+	};
+
+	/*
+	 * 自定义虚拟 GPIO 控制器设备节点
+	 */
+	custom_vgpio: custom-vgpio@7e000000 {
+		compatible = "lekong,dt-vgpio";
+		reg = <0x7e000000 0x00001000>;
+		status = "okay";
+
+		/* 字符串属性: 控制器描述标签 */
+		label = "SmartGreenhouse-VGPIO";
+
+		/* 单值 u32 整型属性 */
+		led-count = <8>;
+		blink-interval-ms = <500>;
+
+		/* u32 数组属性: 映射的 8 路物理引脚编号 */
+		pin-map = <0 2 5 7 12 13 14 15>;
+
+		/* 字符串列表属性: 支持的工作模式 */
+		supported-modes = "gpio", "pwm", "high-speed";
+
+		/* 布尔属性: 存在即代表 true (上电默认使能) */
+		default-enable;
+	};
+};

@@ -1,0 +1,24 @@
+// SPDX-License-Identifier: GPL-2.0
+/*
+ * Project 09: 基于 QEMU vexpress-a9 扩展的 Platform 总线标准 LED 设备树
+ */
+/dts-v1/;
+#include "vexpress-v2p-ca9.dts"
+
+/ {
+	reserved-memory {
+		led_mem: led_mem@7e002000 {
+			reg = <0x7e002000 0x00001000>;
+			no-map;
+		};
+	};
+
+	platform_led: platform-led@7e002000 {
+		compatible = "lekong,platform-led";
+		reg = <0x7e002000 0x00001000>;
+		label = "lekong:green:status";
+		linux,default-trigger = "heartbeat";
+		max-brightness = <255>;
+		status = "okay";
+	};
+};

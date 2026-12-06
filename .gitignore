@@ -1,0 +1,39 @@
+# Build directories & CMake / Kbuild artifacts
+build/
+**/build/
+.cache/
+**/.cache/
+compile_commands.json
+**/compile_commands.json
+
+# Kernel module build artifacts
+*.ko
+*.o
+*.o.d
+*.mod
+*.mod.c
+*.order
+*.symvers
+*.cmd
+.*.cmd
+.tmp_versions/
+Module.markers
+
+# Device Tree binaries & temp files
+*.dtb
+*.dts.tmp
+
+# Cross-compiled ARM binaries
+*_arm
+
+# QEMU large trees & generated images (keep qemu/run.sh)
+qemu/linux/
+qemu/busybox/
+qemu/initramfs.cpio.gz
+qemu/*.dtb
+
+# IDE & OS files
+.vscode/*.log
+*.swp
+*~
+.DS_Store

@@ -1,0 +1,25 @@
+If:
+  PathMatch: .*/driver/.*
+
+CompileFlags:
+  Add:
+    - "-xc"
+    - "-std=gnu11"
+    - "-D__KERNEL__"
+    - "-DMODULE"
+    - "-nostdinc"
+    - "-isystem"
+    - "/usr/lib/gcc/x86_64-linux-gnu/14/include"
+    - "-I/usr/src/WSL2-Linux-Kernel/arch/x86/include"
+    - "-I/usr/src/WSL2-Linux-Kernel/arch/x86/include/generated"
+    - "-I/usr/src/WSL2-Linux-Kernel/include"
+    - "-I/usr/src/WSL2-Linux-Kernel/arch/x86/include/uapi"
+    - "-I/usr/src/WSL2-Linux-Kernel/arch/x86/include/generated/uapi"
+    - "-I/usr/src/WSL2-Linux-Kernel/include/uapi"
+    - "-I/usr/src/WSL2-Linux-Kernel/include/generated/uapi"
+    - "-include"
+    - "/usr/src/WSL2-Linux-Kernel/include/linux/kconfig.h"
+    - "-Wno-unknown-warning-option"
+  Remove:
+    - "-xc++"
+    - "-std=c++*"
